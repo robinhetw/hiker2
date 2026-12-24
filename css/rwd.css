@@ -1,6 +1,7 @@
 /* 平板 */
 @media (max-width: 1023px) {
   .hero-photo { --photo-w: 100%; }
+  .hero-photo img { object-position: var(--pos-t); -webkit-mask-image: none; mask-image: none; }
   .header-row { gap: 12px; }
   .menu-btn { display: grid; margin-left: -10px; }
   .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; padding: 8px 24px 16px; background: var(--paper); border-bottom: 1px solid var(--line); }
@@ -26,10 +27,11 @@
   .logo img { width: 104px; }
   .tools { gap: 0; }
   .tools .icon-btn { min-width: 40px; }
-  .hero { grid-template-columns: 1fr; align-items: end; min-height: 600px; }
+  .hero { grid-template-columns: 1fr; align-items: end; min-height: 660px; }
 
-  .hero-photo img { object-position: 76% 0; }
-  .hero-copy { gap: 16px; padding: 32px 16px 40px; }
+  .hero-photo img { object-position: var(--pos-m); }
+  .hero-slide { gap: 16px; justify-content: flex-start; }
+  .hero-copy { gap: 12px; padding: 28px 16px 16px; }
   .categories { gap: 16px 12px; grid-template-columns: 1fr 1fr; }
   .products { gap: 12px; }
   .product-media { padding: 16px 12px 8px; }
@@ -41,6 +43,14 @@
   .weekend-photo { min-height: 260px; }
   .weekend-copy { padding: 36px 16px 44px; }
   .bundle-total .btn { width: 100%; }
+  .detail-box { grid-template-columns: 1fr; }
+  .detail-media { padding: 24px 20px 16px; }
+  .detail-media > img { max-width: 240px; }
+  .detail-copy { padding: 20px; }
+  .app-ad::before { background-size: auto 100%; }
+  .app-row { grid-template-columns: 1fr; gap: 0; }
+  .app-copy { margin-block: 40px 0; padding: 28px 20px; }
+  .phone { margin-top: 32px; }
 }
 
 @media (max-width: 479px) {

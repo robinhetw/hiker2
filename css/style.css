@@ -41,6 +41,11 @@ h2 { font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem); }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 22px; border-radius: var(--radius); font-weight: 600; line-height: 1.3; text-decoration: none; transition: background-color .2s; }
 .btn-buy { background: var(--orange); color: #fff; }
 .btn-buy:hover { background: var(--orange-deep); }
+.btn .icon { width: 20px; height: 20px; margin-right: 6px; }
+.btn-info { border: 1px solid var(--line); color: var(--forest); }
+.btn-info:hover { background: var(--stone); }
+.btn-line { border: 1px solid var(--orange); color: var(--orange-deep); }
+.btn-line:hover { background: var(--orange); color: #fff; }
 .btn-light { background: #fff; color: var(--forest); }
 .btn-light:hover { background: var(--stone); }
 
@@ -62,18 +67,29 @@ h2 { font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem); }
 /* 主視覺：照片滿版，標語壓在綠色半透明色塊上 */
 .hero { position: relative; display: grid; grid-template-columns: 5fr 7fr; min-height: min(660px, 78vh); background: var(--forest); color: #fff; }
 .hero-copy { position: relative; z-index: 1; background: rgb(31 58 46 / .76); display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 56px 48px 56px max(24px, calc((100vw - 1240px) / 2)); }
-.hero h1 { font-size: clamp(2.75rem, 1.4rem + 4.2vw, 5rem); line-height: 1.08; }
-.hero h1 span { display: block; white-space: nowrap; }
-:lang(en) .hero h1 { font-size: clamp(3.5rem, 1.6rem + 5.6vw, 6.5rem); line-height: .95; }
-.hero-copy > p { text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; max-width: 25em; font-size: 1.125rem; }
+.hero-title { font-weight: 700; font-size: clamp(2.75rem, 1.4rem + 4.2vw, 5rem); line-height: 1.08; }
+.hero-title span { display: block; white-space: nowrap; }
+:lang(en) .hero-title { font-size: clamp(3.5rem, 1.6rem + 5.6vw, 6.5rem); line-height: .95; }
+.hero-slide > p { text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; max-width: 25em; font-size: 1.125rem; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 8px; }
 .text-link { padding-block: 10px; font-weight: 500; text-underline-offset: 6px; }
 .text-link:hover { text-decoration-thickness: 2px; }
-/* 照片靠右、盡量不放大；左側空缺用鏡像延伸並由色塊蓋住。67% 可避免鏡像出現人物，勿調低 */
-.hero-photo { --photo-w: max(67%, 990px); position: absolute; inset: 0; overflow: hidden; }
-.hero-photo img, .hero-photo::before { position: absolute; top: 0; right: 0; width: var(--photo-w); max-width: none; height: 100%; }
-.hero-photo img { object-fit: cover; object-position: 68% 15%; }
-.hero-photo::before { content: ""; right: calc(var(--photo-w) - 1px); background: url(img/bg.jpg) 68% 15% / cover; transform: scaleX(-1); }
+/* 三張輪播。照片靠右、盡量不放大；左側用同圖柔焦延伸（images/blur-*.jpg 已預先模糊，捲動才順），接縫淡化並藏在色塊下。--shift 為捲動視差 */
+.hero { overflow: hidden; }
+.hero-photos { position: absolute; inset: 0; transform: translate3d(0, var(--shift, 0px), 0); will-change: transform; }
+.hero-photo { --photo-w: max(65%, 990px); position: absolute; inset: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .7s, visibility .7s; }
+.hero-photo.active { opacity: 1; visibility: visible; }
+.hero-blur { position: absolute; inset: 0; background-size: cover; background-position: var(--pos); }
+.hero-photo img { position: absolute; top: 0; right: 0; width: var(--photo-w); max-width: none; height: 100%; object-fit: cover; object-position: var(--pos); -webkit-mask-image: linear-gradient(90deg, transparent, #000 110px); mask-image: linear-gradient(90deg, transparent, #000 110px); }
+.hero-slides { display: grid; }
+.hero-slide { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
+.hero-slide.active { opacity: 1; visibility: visible; transition-delay: .2s; }
+.hero-controls { display: flex; align-items: center; margin-left: -10px; }
+.hero-controls button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius); }
+.hero-controls button:hover { background: #ffffff26; }
+.hero-controls .dot::before { content: ""; width: 28px; height: 4px; border-radius: 2px; background: #ffffff80; }
+.hero-controls .dot[aria-current="true"]::before { background: #fff; height: 6px; }
+.hero-pause { margin-left: auto; }
 
 /* 分類 */
 .categories { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-top: 28px; }
@@ -89,6 +105,15 @@ h2 { font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem); }
 .product-lead { grid-row: span 2; }
 .product-media { position: relative; display: grid; place-items: center; padding: 20px; }
 .product-media img { width: 100%; max-width: 210px; }
+/* 商品多圖：JS 依 data-gallery 疊圖，hover 切換 */
+.gallery { display: grid; place-items: center; width: 100%; }
+.gallery img { grid-area: 1 / 1; opacity: 0; transition: opacity .2s; }
+.gallery img.on { opacity: 1; }
+.gallery img:not(:first-child) { border-radius: var(--radius); }
+.gallery-bars { position: absolute; bottom: 4px; left: 50%; display: flex; gap: 5px; transform: translateX(-50%); }
+.gallery-bars i { width: 16px; height: 3px; border-radius: 2px; background: var(--line); }
+.gallery-bars i.on { background: var(--forest); }
+.has-gallery { touch-action: pan-y; }
 .product-lead .product-media { flex: 1; }
 .product-lead .product-media img { max-width: 400px; }
 .tag { position: absolute; top: 16px; left: 16px; padding: 2px 10px; border-radius: 4px; background: var(--forest); color: #fff; font-size: .875rem; font-weight: 600; }
@@ -107,7 +132,9 @@ h2 { font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem); }
 .price { margin-top: auto; }
 .price strong { font-size: 1.125rem; font-weight: 600; }
 .price s { margin-left: 6px; color: var(--muted); font-size: .9375rem; }
-.product .btn { margin-top: 10px; padding-inline: 12px; }
+.product-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.product .btn { flex: 1 1 auto; padding-inline: 10px; white-space: nowrap; }
+.product-media img { cursor: pointer; }
 
 /* 週末組合 */
 .weekend { display: grid; grid-template-columns: 1fr 1fr; background: var(--forest); color: #fff; }
@@ -129,19 +156,34 @@ h2 { font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem); }
 .service h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.5; }
 .service p { color: var(--muted); font-size: .9375rem; }
 
+/* App 廣告：模糊湖景當底圖，文字放在半透明深綠區塊；--shift 由 script.js 依捲動更新（視差） */
+.app-ad { position: relative; background: #8d9a9c; overflow: hidden; }
+.app-ad::before { content: ""; position: absolute; inset: -200px 0; background: url(../images/blur-app.jpg) 0 45% / max(170%, 1100px) auto; transform: translate3d(0, var(--shift, 0px), 0); will-change: transform; }
+.app-row { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 48px; }
+.app-copy { display: grid; gap: 16px; margin-block: 48px; padding: 40px; border-radius: var(--radius); background: rgb(21 42 33 / .82); color: #fff; }
+.app-copy > p { text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; max-width: 26em; font-size: 1.0625rem; }
+.app-badges { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.app-badges a { display: block; border-radius: 7px; box-shadow: 0 0 0 1px #ffffff73; }
+.app-ad :focus-visible { outline-color: #fff; }
+.app-badges img { width: auto; height: 48px; }
+.phone { justify-self: center; align-self: end; width: 270px; height: 400px; margin-top: 48px; padding: 10px 10px 0; border-radius: 38px 38px 0 0; background: var(--ink); }
+.phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 28px 28px 0 0; }
+:root:lang(en) .shot-zh, :root:not(:lang(en)) .shot-en { display: none; }
+
 /* 頁尾 */
-.site-footer { padding-block: 64px 28px; background: var(--forest-deep); color: #fff; }
+.site-footer { padding-top: 56px; background: #8d8d8d; color: #fff; }
+.footer-bar { margin-top: 48px; padding-block: 18px; background: #000; }
 .footer-grid { display: grid; grid-template-columns: 2.4fr 1fr 1fr 1fr; gap: 40px; }
 .site-footer h2 { font: 600 1rem/1.5 var(--body); margin-bottom: 10px; }
 .site-footer .newsletter h2 { font: 700 1.625rem/1.25 var(--display); }
 .newsletter { max-width: 400px; }
-.newsletter label { font-size: .9375rem; color: #cbd6cf; }
+.newsletter label { font-size: .9375rem; font-weight: 500; }
 .field { display: flex; gap: 8px; margin-top: 6px; }
-.field input { flex: 1; min-width: 0; padding: 8px 14px; border: 1px solid #7f9488; border-radius: var(--radius); background: transparent; color: #fff; }
-.field input::placeholder { color: #a9b8af; }
-.site-footer li a, .social a { display: inline-block; padding-block: 5px; color: #cbd6cf; text-decoration: none; }
-.site-footer li a:hover, .social a:hover { color: #fff; text-decoration: underline; }
-.footer-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; margin-top: 48px; padding-top: 20px; border-top: 1px solid #ffffff2e; font-size: .875rem; color: #cbd6cf; }
+.field input { flex: 1; min-width: 0; padding: 8px 14px; border: 1px solid #fff; border-radius: var(--radius); background: transparent; color: #fff; }
+.field input::placeholder { color: #fff; opacity: .85; }
+.site-footer li a, .social a { display: inline-block; min-width: 44px; padding-block: 11px; color: #fff; font-weight: 500; text-decoration: none; }
+.site-footer li a:hover, .social a:hover { text-decoration: underline; }
+.footer-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; font-size: .875rem; }
 .social { display: flex; gap: 20px; }
 
 /* 側邊面板：搜尋、收藏、購物車共用 */
@@ -170,6 +212,34 @@ h2 { font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem); }
 .panel-foot progress::-webkit-progress-value { background: var(--forest); }
 .panel-foot progress::-moz-progress-bar { background: var(--forest); }
 .sum { display: flex; justify-content: space-between; font-size: 1.125rem; font-weight: 600; }
+
+/* 商品說明視窗 */
+.detail { width: min(860px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; border: 0; border-radius: var(--radius); background: #fff; color: var(--ink); overflow-y: auto; }
+.detail[open] { animation: rise .25s ease-out; }
+.detail::backdrop { background: #152a2199; }
+@keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+.detail-box { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+.detail-close { position: absolute; top: 10px; right: 10px; z-index: 1; }
+.detail-media { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 32px; background: var(--paper); }
+.detail-media > img { width: 100%; max-width: 350px; aspect-ratio: 350 / 270; margin-inline: auto; object-fit: contain; border-radius: var(--radius); mix-blend-mode: multiply; }
+.detail-thumbs { display: flex; justify-content: center; gap: 8px; }
+.detail-thumbs button { padding: 4px; border: 2px solid transparent; border-radius: var(--radius); background: #fff; }
+.detail-thumbs button[aria-current="true"] { border-color: var(--forest); }
+.detail-thumbs img { width: 64px; height: 50px; object-fit: contain; }
+.detail-copy { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 48px 32px 32px; }
+.detail-copy h2 { font-size: 1.75rem; padding-right: 24px; }
+.detail-copy .price { margin-top: 0; }
+.detail-copy .price strong { font-size: 1.375rem; }
+.detail-copy li { display: flex; gap: 8px; padding-block: 3px; }
+.detail-copy li .icon { width: 20px; height: 20px; margin-top: 3px; color: var(--forest); }
+.detail-copy .btn { margin-top: 4px; }
+.detail-order { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 4px; font-weight: 500; }
+.detail-order .qty { border: 1px solid var(--line); border-radius: var(--radius); }
+.detail-order .qty button { width: 44px; }
+.detail-order output { min-width: 2em; text-align: center; }
+.qty button:disabled { opacity: .35; cursor: default; background: none; }
+.detail-sum { margin-left: auto; }
+.detail-sum strong { font-weight: 600; }
 
 .toast { position: fixed; bottom: 24px; left: 50%; z-index: 40; width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: var(--radius); background: var(--ink); color: #fff; transform: translate(-50%, 12px); opacity: 0; visibility: hidden; transition: opacity .2s, transform .2s, visibility .2s; }
 .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }

@@ -1,37 +1,106 @@
-## Welcome to GitHub Pages
+# Hiker｜戶外與旅行裝備電商首頁
 
-You can use the [editor on GitHub](https://github.com/robinhetw/hiker2/edit/master/README.md) to maintain and preview the content for your website in Markdown files.
+![Hiker 首頁](images/og.jpg)
 
-Whenever you commit to this repository, GitHub Pages will run [Jekyll](https://jekyllrb.com/) to rebuild the pages in your site, from the content in your Markdown files.
+Hiker 是一個電商首頁的示範作品，以戶外與旅行裝備為主題。第一版完成於 2018 年，2026 年重新設計並改寫。
 
-### Markdown
+**線上網站**：[中文版](https://robinhetw.github.io/hiker2/?lang=zh)｜[English](https://robinhetw.github.io/hiker2/?lang=en)
 
-Markdown is a lightweight and easy-to-use syntax for styling your writing. It includes conventions for
+> 這是示範網站，只製作首頁。商品、價格、評價與服務條件皆為示意，結帳、訂閱和其他頁面沒有實際功能。
 
-```markdown
-Syntax highlighted code block
+## 功能
 
-# Header 1
-## Header 2
-### Header 3
+- **中英文切換**：記住上次選擇的語言，也可以用 `?lang=zh` 或 `?lang=en` 指定。
+- **首頁輪播**：三張主視覺，每 6 秒切換，支援箭頭、手機滑動與暫停。
+- **商品圖切換**：滑鼠移過商品圖可看其他圖片，手機用左右滑動。
+- **商品說明**：彈出視窗顯示圖片、介紹和特色，可以選擇數量。
+- **購物車**：增減數量、移除商品、計算小計，並顯示距離免運的金額。
+- **收藏與搜尋**：購物車和收藏存在瀏覽器裡，重新整理後仍會保留。
+- **視差捲動**：主視覺和 App 區塊的底圖移動得比內容慢。
+- **響應式版面**：在 320px 到 2560px 的寬度下測試過。
 
-- Bulleted
-- List
+## 使用技術
 
-1. Numbered
-2. List
+- HTML、CSS、JavaScript，沒有使用框架，也不需要建置
+- 字體：Google Fonts 的 Barlow、Barlow Condensed 與 Noto Sans TC
+- 圖示：內嵌 SVG
+- 部署：GitHub Pages（`master` 分支）
 
-**Bold** and _Italic_ and `Code` text
+## 在本機執行
 
-[Link](url) and ![Image](src)
+下載後直接用瀏覽器打開 `index.html` 即可。
+
+```bash
+git clone https://github.com/robinhetw/hiker2.git
 ```
 
-For more details see [GitHub Flavored Markdown](https://guides.github.com/features/mastering-markdown/).
+## 檔案結構
 
-### Jekyll Themes
+```text
+index.html        首頁內容（中文，英文寫在 data-en）
+css/style.css     主要樣式與色彩變數
+css/rwd.css       平板與手機版面
+js/script.js      語言、輪播、購物車、商品說明等互動
+images/           網頁使用中的圖片
+archive/          2018 年版的原始圖片
+```
 
-Your Pages site will use the layout and styles from the Jekyll theme you have selected in your [repository settings](https://github.com/robinhetw/hiker2/settings). The name of this theme is saved in the Jekyll `_config.yml` configuration file.
+`css/normalize.css`、`css/reset.css` 和 `js/jquery.waypoints.min.js` 是舊版留下的檔案，目前沒有使用。
 
-### Support or Contact
+## 修改內容
 
-Having trouble with Pages? Check out our [documentation](https://help.github.com/categories/github-pages-basics/) or [contact support](https://github.com/contact) and we’ll help you sort it out.
+| 要改什麼 | 在哪裡改 |
+|---|---|
+| 頁面文字 | `index.html`：中文直接改，英文改同一個元素的 `data-en` |
+| 商品介紹與特色 | `js/script.js` 的 `DETAILS` |
+| 購物車、提示等介面文字 | `js/script.js` 的 `TEXT` |
+| 商品價格 | `index.html` 商品的 `data-price` 與顯示的價格，兩處都要改；週末組合的價格也要一起更新 |
+| 免運門檻 | `js/script.js` 的 `FREE_SHIPPING`，以及 `index.html` 裡的說明文字 |
+| 顏色 | `css/style.css` 最上方的變數 |
+
+**商品多圖**：在商品的 `data-gallery` 填入第 2、3 張圖的路徑，中間用空白隔開。
+
+```html
+<article class="product" data-id="strap"
+  data-gallery="images/product-strap-2.webp images/product-strap-3.webp">
+```
+
+共 3 張時依滑鼠的左右位置切換，共 2 張時滑過就換圖，沒有填寫則不變化。
+
+## 開發過程
+
+### 2018：第一版
+
+用 HTML、CSS 和 jQuery 製作的英文電商首頁，包含全螢幕主視覺、分類、促銷區塊和精選商品。
+
+### 2026：重新設計
+
+重新檢查第一版後，主要處理這些問題：
+
+| 第一版的問題 | 新版的做法 |
+|---|---|
+| 四件商品的名稱和價格都一樣 | 每件商品有各自的名稱、價格和說明 |
+| 灰色按鈕不明顯，文字對比不足 | 以森林綠為主色，橘色用在購買按鈕 |
+| 商品排在頁面最後 | 移到分類之後 |
+| 促銷區塊的文字蓋在人物身上 | 標語放在半透明色塊上，照片依螢幕寬度調整位置 |
+| 按鈕沒有實際反應 | 加入可以操作的購物車、收藏、搜尋和商品說明 |
+| 只有英文 | 中英文切換 |
+
+幾個製作時的取捨：
+
+- **照片解析度**：主視覺原圖只有 1200 到 1600px 寬。照片靠右顯示、盡量不放大，左側用同一張照片的模糊版延伸，並由色塊蓋住接縫。
+- **捲動效能**：即時模糊會拖慢捲動，所以改用事先模糊好的小圖。
+- **圖片大小**：轉成 WebP 並縮小尺寸，整頁圖片從約 2.2MB 降到約 1.1MB。
+- **減少動態**：輪播可以暫停；系統設定「減少動態效果」時，會停用自動輪播和視差。
+
+2026 年版使用 [Claude Code](https://claude.com/claude-code) 協作開發。
+
+## 已知限制
+
+- 主視覺介紹了外套和登山鞋，但精選商品還沒有這些品項。
+- 商品的第 2、3 張圖是從同一張照片裁切的細節，不是另外拍攝。
+- 頁尾灰底白字的對比度約 3.3:1，低於 WCAG AA 建議的 4.5:1。
+
+## 圖片來源
+
+圖片僅供示範。部分照片可能屬於第三方，也看得到其他品牌的標誌；這個專案與這些品牌沒有合作關係。使用前請自行確認授權。
